@@ -27,10 +27,36 @@ export const SliderInput: React.FC<SliderInputProps> = ({
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [inputValue, setInputValue] = useState(value.toString());
+  const sliderRef = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setInputValue(value.toString());
   }, [value]);
+
+  useEffect(() => {
+    const slider = sliderRef.current;
+    if (!slider) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      if (event.ctrlKey) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      const decimalPlaces = (step.toString().split('.')[1] || '').length;
+      const direction = event.deltaY < 0 ? 1 : -1;
+      const multiplier = event.shiftKey ? 10 : 1;
+      const nextValue = value + direction * step * multiplier;
+      const clampedValue = Math.max(min, Math.min(max, nextValue));
+      const roundedValue =
+        decimalPlaces > 0 ? Number(clampedValue.toFixed(decimalPlaces)) : Math.round(clampedValue);
+
+      onChange(roundedValue);
+    };
+
+    slider.addEventListener('wheel', handleWheel, { passive: false });
+    return () => slider.removeEventListener('wheel', handleWheel);
+  }, [value, step, min, max, onChange]);
 
   const handleDoubleClick = () => {
     onChange(defaultValue);
@@ -97,6 +123,7 @@ export const SliderInput: React.FC<SliderInputProps> = ({
       </div>
 
       <div
+        ref={sliderRef}
         className="relative flex items-center h-5 py-1 cursor-pointer select-none"
         onDoubleClick={handleDoubleClick}
       >
