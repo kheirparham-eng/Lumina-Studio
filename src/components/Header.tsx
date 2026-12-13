@@ -13,6 +13,8 @@ import {
   Download,
   Eye,
   Sparkles,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -35,6 +37,8 @@ interface HeaderProps {
 
   onFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onOpenExportModal: () => void;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -57,6 +61,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   onFileUpload,
   onOpenExportModal,
+  theme,
+  onToggleTheme,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -183,6 +189,20 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Right Controls: Zoom & Export */}
       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="liquid-glass-btn flex h-8 w-8 items-center justify-center rounded-full text-neutral-200 transition-all active:scale-95 shrink-0"
+        >
+          {theme === 'dark' ? (
+            <Sun className="h-4 w-4 text-amber-300" />
+          ) : (
+            <Moon className="h-4 w-4 text-violet-500" />
+          )}
+        </button>
+
         {/* Zoom Controls */}
         <div className="hidden sm:flex items-center gap-1 rounded-full liquid-glass-pill px-2.5 py-1 text-xs font-mono text-neutral-300 shadow-inner">
           <button

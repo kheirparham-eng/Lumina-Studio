@@ -36,9 +36,34 @@ import { Sparkles, Image as ImageIcon, Sliders } from 'lucide-react';
 import { createProceduralSampleCanvas } from './lib/utils/proceduralImage';
 
 const CUSTOM_PRESETS_STORAGE_KEY = 'lightroom_studio_custom_presets';
+const THEME_STORAGE_KEY = 'lumina_studio_theme';
 
 export default function App() {
   const [activeMobileTab, setActiveMobileTab] = useState<'presets' | 'canvas' | 'adjustments'>('canvas');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch {
+      // Theme storage may be unavailable in restricted browser modes.
+    }
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('lumina-light', theme === 'light');
+    document.documentElement.classList.toggle('lumina-dark', theme === 'dark');
+    document.documentElement.dataset.theme = theme;
+    document.body.classList.toggle('lumina-light', theme === 'light');
+    document.body.classList.toggle('lumina-dark', theme === 'dark');
+    document.body.dataset.theme = theme;
+
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Keep the in-memory theme even if persistence is unavailable.
+    }
+  }, [theme]);
 
   // Image Source State (Full-Res vs Downsampled Preview)
   const [fullResImageSource, setFullResImageSource] = useState<HTMLImageElement | null>(null);
@@ -526,7 +551,9 @@ export default function App() {
 
   return (
     <div
-      className="flex h-screen w-screen flex-col overflow-hidden font-sans antialiased select-none ios-spring relative ios-dark-mode bg-[#070611] text-neutral-100"
+      className={`lumina-app flex h-screen w-screen flex-col overflow-hidden font-sans antialiased select-none ios-spring relative ${
+        theme === 'light' ? 'ios-light-mode' : 'ios-dark-mode'
+      } ${theme === 'light' ? 'lumina-light' : 'lumina-dark'} bg-[#070611] text-neutral-100`}
     >
       {/* Ambient Liquid Glass Aurora Caustics Background (Refracted through panels & docks) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
@@ -537,6 +564,8 @@ export default function App() {
 
       {/* Top Header Navigation Bar */}
       <Header
+        theme={theme}
+        onToggleTheme={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
         canUndo={currentHistoryIndex > 0}
         canRedo={currentHistoryIndex < history.length - 1}
         onUndo={handleUndo}
