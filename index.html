@@ -10,6 +10,16 @@
     <meta property="og:title" content="Lumina Studio" />
     <meta property="og:description" content="Professional WebGL GPU-accelerated non-destructive photo editing suite with RGB Curves, Selective Masking, HSL Color Mixer, Pro Presets, and Gemini AI Auto-Enhance." />
     <meta property="og:image" content="./assets/logo.svg" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('lumina_studio_theme');
+        const theme = savedTheme === 'light' || savedTheme === 'dark'
+          ? savedTheme
+          : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.add(theme === 'light' ? 'lumina-light' : 'lumina-dark');
+      } catch (_) {}
+    </script>
     <style>
       html, body {
         background-color: #070611;
