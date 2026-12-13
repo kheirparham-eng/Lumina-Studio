@@ -106,6 +106,11 @@ Includes authentic tonal profiles with a global **Preset Strength Blend Slider**
 
 ---
 
+### 🖱️ 8. Mouse Wheel Slider Control
+- Hover over any adjustment slider and scroll to increase or decrease its value by one slider step.
+- Hold <kbd>Shift</kbd> while scrolling to adjust the value 10× faster. Values stay within the slider's allowed range.
+
+---
 
 ## ⌨️ Keyboard Shortcuts
 
